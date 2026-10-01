@@ -169,7 +169,7 @@ export function LeagueClient({ league, communityId, currentUserId, isOrganizer }
         </div>
       ))}
 
-      <MatchResultModal match={openMatch} onClose={() => setOpenMatch(null)} />
+      <MatchResultModal key={openMatch?.id ?? "none"} match={openMatch} onClose={() => setOpenMatch(null)} />
     </div>
   );
 }

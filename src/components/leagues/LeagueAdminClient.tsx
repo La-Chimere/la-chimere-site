@@ -219,7 +219,7 @@ export function LeagueAdminClient({ league, communityId, communityMembers }: Lea
         {deleteError && <p className="field-error">{deleteError}</p>}
       </div>
 
-      <MatchResultModal match={openMatch} onClose={() => setOpenMatch(null)} />
+      <MatchResultModal key={openMatch?.id ?? "none"} match={openMatch} onClose={() => setOpenMatch(null)} />
       <AnnouncementForm
         open={announcementOpen}
         onClose={() => setAnnouncementOpen(false)}

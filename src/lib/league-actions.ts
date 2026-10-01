@@ -29,6 +29,15 @@ async function requireUserId() {
   return { supabase, userId: user.id };
 }
 
+// Les données de ligue apparaissent sur ces trois routes (bouton/encart
+// Communautés et Leaderboard, score de match lié dans Programme) — toute
+// mutation y est donc revalidée systématiquement plutôt qu'au cas par cas.
+function revalidateLeaguePaths() {
+  revalidatePath("/communities");
+  revalidatePath("/leaderboard");
+  revalidatePath("/programme");
+}
+
 export interface CreateLeagueInput {
   communityId: string;
   name: string;
@@ -64,14 +73,14 @@ export async function createLeague(input: CreateLeagueInput) {
 
   await supabase.from("league_organizers").insert({ league_id: league.id, profile_id: userId });
 
-  revalidatePath("/communities");
+  revalidateLeaguePaths();
   return { error: null, id: league.id as string };
 }
 
 export async function setLeagueStatus(leagueId: string, status: "draft" | "active" | "closed") {
   const { supabase } = await requireUserId();
   await supabase.from("leagues").update({ status }).eq("id", leagueId);
-  revalidatePath("/communities");
+  revalidateLeaguePaths();
 }
 
 export async function updateLeaguePoints(
@@ -83,7 +92,7 @@ export async function updateLeaguePoints(
     .from("leagues")
     .update({ points_win: points.pointsWin, points_tie: points.pointsTie, points_loss: points.pointsLoss })
     .eq("id", leagueId);
-  revalidatePath("/communities");
+  revalidateLeaguePaths();
 }
 
 // Date purement informative (CDC league) : aucun impact fonctionnel, juste
@@ -91,13 +100,13 @@ export async function updateLeaguePoints(
 export async function updateLeagueDeadline(leagueId: string, deadline: string) {
   const { supabase } = await requireUserId();
   await supabase.from("leagues").update({ results_deadline: deadline || null }).eq("id", leagueId);
-  revalidatePath("/communities");
+  revalidateLeaguePaths();
 }
 
 export async function deleteLeague(leagueId: string) {
   const { supabase } = await requireUserId();
   const { error } = await supabase.from("leagues").delete().eq("id", leagueId);
-  revalidatePath("/communities");
+  revalidateLeaguePaths();
   return { error: error?.message ?? null };
 }
 
@@ -108,7 +117,7 @@ export async function createDivision(leagueId: string, name: string, rank: numbe
     .insert({ league_id: leagueId, name, rank })
     .select("id")
     .single();
-  revalidatePath("/communities");
+  revalidateLeaguePaths();
   return { error: error?.message ?? null, id: data?.id as string | undefined };
 }
 
@@ -117,13 +126,13 @@ export async function createDivision(leagueId: string, name: string, rank: numbe
 export async function updateLeagueDescription(leagueId: string, description: string) {
   const { supabase } = await requireUserId();
   await supabase.from("leagues").update({ description: description || null }).eq("id", leagueId);
-  revalidatePath("/communities");
+  revalidateLeaguePaths();
 }
 
 export async function deleteDivision(divisionId: string) {
   const { supabase } = await requireUserId();
   await supabase.from("league_divisions").delete().eq("id", divisionId);
-  revalidatePath("/communities");
+  revalidateLeaguePaths();
 }
 
 // Ajoute un membre à une division et le notifie (CDC league : notification
@@ -137,13 +146,13 @@ export async function assignParticipant(divisionId: string, profileId: string) {
   if (!error) {
     await notifyLeagueAssignment(divisionId, profileId);
   }
-  revalidatePath("/communities");
+  revalidateLeaguePaths();
 }
 
 export async function removeParticipant(participantId: string) {
   const { supabase } = await requireUserId();
   await supabase.from("league_participants").delete().eq("id", participantId);
-  revalidatePath("/communities");
+  revalidateLeaguePaths();
 }
 
 // Le joueur choisit/modifie son armée pour la saison (RLS : lui-même ou
@@ -152,7 +161,7 @@ export async function removeParticipant(participantId: string) {
 export async function updateParticipantArmy(participantId: string, army: string) {
   const { supabase } = await requireUserId();
   await supabase.from("league_participants").update({ army: army || null }).eq("id", participantId);
-  revalidatePath("/communities");
+  revalidateLeaguePaths();
 }
 
 // Génère tous les matchs d'une poule (round-robin complet) en une fois — ne
@@ -186,7 +195,7 @@ export async function generateRoundRobin(divisionId: string) {
   }
   await supabase.from("league_matches").insert(pairs);
 
-  revalidatePath("/communities");
+  revalidateLeaguePaths();
   return { error: null };
 }
 
@@ -276,7 +285,7 @@ export async function generateNextRound(divisionId: string) {
     })),
   );
 
-  revalidatePath("/communities");
+  revalidateLeaguePaths();
   return { error: null };
 }
 
@@ -302,14 +311,14 @@ export async function addManualMatch(divisionId: string, playerAId: string, play
   const { error } = await supabase
     .from("league_matches")
     .insert({ division_id: divisionId, player_a_id: playerAId, player_b_id: playerBId });
-  revalidatePath("/communities");
+  revalidateLeaguePaths();
   return { error: error?.message ?? null };
 }
 
 export async function deleteMatch(matchId: string) {
   const { supabase } = await requireUserId();
   await supabase.from("league_matches").delete().eq("id", matchId);
-  revalidatePath("/communities");
+  revalidateLeaguePaths();
 }
 
 // Résultat saisi par l'un des deux joueurs ou corrigé par l'organisateur —
@@ -321,7 +330,7 @@ export async function setMatchResult(matchId: string, scoreA: number, scoreB: nu
     .from("league_matches")
     .update({ score_a: scoreA, score_b: scoreB, reported_by: userId })
     .eq("id", matchId);
-  revalidatePath("/communities");
+  revalidateLeaguePaths();
 }
 
 // Le chemin est déjà vérifié par la policy Storage (seuls les deux joueurs
@@ -331,7 +340,7 @@ export async function setMatchResult(matchId: string, scoreA: number, scoreB: nu
 export async function setMatchProofPath(matchId: string, proofPath: string | null) {
   const { supabase } = await requireUserId();
   await supabase.from("league_matches").update({ proof_path: proofPath }).eq("id", matchId);
-  revalidatePath("/communities");
+  revalidateLeaguePaths();
 }
 
 export async function clearMatchResult(matchId: string) {
@@ -340,5 +349,5 @@ export async function clearMatchResult(matchId: string) {
     .from("league_matches")
     .update({ score_a: null, score_b: null, reported_by: null })
     .eq("id", matchId);
-  revalidatePath("/communities");
+  revalidateLeaguePaths();
 }

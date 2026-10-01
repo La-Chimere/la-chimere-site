@@ -18,8 +18,12 @@ interface MatchResultModalProps {
 export function MatchResultModal({ match, onClose }: MatchResultModalProps) {
   const { t } = useT();
   const [pending, startTransition] = useTransition();
-  const [scoreA, setScoreA] = useState("");
-  const [scoreB, setScoreB] = useState("");
+  // Pré-rempli avec le score déjà saisi (correction) ou vide (première
+  // saisie). L'appelant doit monter ce composant avec `key={match?.id}` pour
+  // que ces valeurs initiales se resynchronisent à chaque match ouvert (voir
+  // le même pattern sur AnnouncementForm/`editing`, §10 ARCHITECTURE.md).
+  const [scoreA, setScoreA] = useState(match?.scoreA != null ? String(match.scoreA) : "");
+  const [scoreB, setScoreB] = useState(match?.scoreB != null ? String(match.scoreB) : "");
 
   if (!match) return null;
 

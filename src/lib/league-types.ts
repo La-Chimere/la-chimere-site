@@ -68,14 +68,9 @@ export interface League {
   organizerIds: string[];
 }
 
-export interface LeagueSummary {
-  id: string;
-  name: string;
-  status: LeagueStatus;
-}
-
-// Résumé léger affiché dans l'encart de la page Communautés (une seule
-// communauté sélectionnée) — volontairement plus simple que League/loadLeague
+// Résumé léger affiché dans l'encart détaillé de la page Leaderboard (une
+// seule communauté sélectionnée) et pour le bouton "Voir la ligue en cours"
+// de la page Communautés — volontairement plus simple que League/loadLeague
 // (pas besoin du classement complet ni du barème de points ici).
 export interface CommunityLeagueSummary {
   leagueId: string;

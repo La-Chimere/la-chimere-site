@@ -19,6 +19,7 @@ l'intention d'un·e développeur·se qui reprend ou modifie le code. Ce n'est
 10. [Composants UI réutilisés](#10-composants-ui-réutilisés)
 11. [Développement local](#11-développement-local)
 12. [Limitations connues et points d'attention sécurité](#12-limitations-connues-et-points-dattention-sécurité)
+13. [Fonctionnalité Ligues](#13-fonctionnalité-ligues)
 
 ---
 
@@ -52,13 +53,16 @@ src/
   components/
     ui/                # primitives génériques (Button, Modal, Chip, MemberPicker, ...)
     events/ announcements/ admin/ communities/ keys/ leaderboard/ profile/ settings/ signup/
+    leagues/           # DivisionAdminCard, LeagueClient/AdminClient, MatchResultModal... (§13)
     i18n/              # LocaleProvider, LanguageToggle
   lib/
     supabase/{client,server,admin,proxy}.ts
     admin-guard.ts     # requireAdmin / requireSuperAdmin
     slug.ts            # pseudo -> email technique
+    announcements-visibility.ts  # prédicat de visibilité partagé (voir §13)
     *-actions.ts       # Server Actions, un fichier par domaine fonctionnel
     *-types.ts         # DTOs TypeScript (snake_case DB -> camelCase app)
+    league-loader.ts   # chargement + calcul de classement d'une ligue (§13)
     i18n/              # dictionnaires fr/en + helpers serveur et client
 proxy.ts               # racine — l'équivalent middleware.ts en Next 16
 migrations/            # SQL brut, numéroté, appliqué à la main via le SQL Editor Supabase
@@ -95,6 +99,13 @@ fichier déjà appliqué en production, toujours en ajouter un nouveau.
 | `0010_backfill_dispo_participants.sql` | Migration de rattrapage de données (pas de changement de schéma). |
 | `0011_security_hardening.sql` | Voir §12 — durcissement pré-lancement. |
 | `0012_participant_can_set_others_result.sql` | Assouplit la policy UPDATE de `event_participants` : un participant peut désormais saisir le résultat de n'importe quel autre participant du même évènement (pas seulement le sien). |
+| `0013_leagues.sql` | Fonctionnalité Ligues (voir §13) : `leagues`, `league_divisions`, `league_participants`, `league_matches`, `league_organizers`, `profiles.can_create_leagues`, `events.league_match_id`, `announcements.target_league_id`, fonction `is_league_organizer()`. |
+| `0014_league_match_proofs.sql` | `league_matches.proof_path` + bucket Storage **privé** `league-match-proofs` (preuve photo d'un match, visible des deux joueurs et de l'organisateur seulement — voir §13). |
+| `0015_league_rounds.sql` | Ajoute les formats `suisse`/`championnat` ; `league_matches.round`. |
+| `0016_league_description.sql` | `leagues.description` (règlement en texte libre, un seul par ligue) ; supprime `league_divisions.rules`. |
+| `0017_league_deadline.sql` | `leagues.results_deadline` (date limite de saisie des résultats, purement informative). |
+| `0018_league_fk_cascade.sql` | Corrige deux FK posées sans `ON DELETE` dans `0013` (`events.league_match_id`, `announcements.target_league_id`), qui bloquaient silencieusement la suppression d'une ligue encore référencée. |
+| `0019_league_match_proofs_mime_types.sql` | Restreint le bucket `league-match-proofs` aux formats `image/jpeg`/`image/png` (retire `image/webp`). |
 
 **Convention RLS du projet** (posée dans `0001`, à respecter dans toute
 nouvelle migration) : chaque table a RLS activé, mais les mutations
@@ -194,6 +205,8 @@ Chaque domaine fonctionnel a son fichier `lib/<domaine>-actions.ts`
 - `keys-actions.ts` — transfert/perte de clé, emprunt de clé de sortie.
 - `profile-actions.ts` — édition du profil, mot de passe, préférences de
   notification, suppression de compte.
+- `league-actions.ts` — CRUD ligue/division/participant/match, génération de
+  rounds, saisie de résultat. Voir §13.
 
 Convention systématique : après une mutation qui affecte des données
 affichées ailleurs, appeler `revalidatePath(...)` sur la route concernée
@@ -345,3 +358,96 @@ dans le code : elle n'existe que dans `.env.local` (non commité) et dans la
 configuration d'environnement Vercel en production. `lib/supabase/admin.ts`
 lève une erreur explicite si la variable est absente plutôt que de se
 rabattre sur une valeur par défaut.
+
+## 13. Fonctionnalité Ligues
+
+Système de ligues communautaires (ex. ligue Warhammer 40,000) : divisions,
+quatre formats de compétition, classement, et un rôle d'organisateur scopé à
+une ligue précise, distinct de `is_admin`. Migrations `0013` à `0019`
+(tableau §3). Fichiers : `lib/league-{actions,loader,types}.ts`,
+`lib/notify-league.ts`, `components/leagues/*`,
+`components/admin/AdminLeaguesBlock.tsx`, les pages
+`app/(app)/communities/[id]/leagues/*`.
+
+**Formats** (`leagues.format`) :
+- `poule` — round-robin complet généré en une fois (`generateRoundRobin`),
+  barème de points (victoire/nul/défaite) configurable par l'organisateur.
+- `libre` — aucune génération automatique, uniquement des matchs créés à la
+  main (`addManualMatch`), même barème de points que `poule`.
+- `suisse` — rounds générés un par un (`generateNextRound`), tous les
+  participants restent éligibles à chaque round (appariés par score courant,
+  en évitant les rematches), pas de barème de points (1 victoire = 1 point
+  implicite).
+- `championnat` — élimination directe : seuls les vainqueurs du round
+  précédent sont réappariés, le classement n'est pas un cumul de points mais
+  un classement par round d'élimination (`computeBracketStandings` dans
+  `league-loader.ts` — un joueur jamais éliminé est toujours mieux classé
+  qu'un joueur éliminé plus tôt).
+
+Pour `suisse`/`championnat`, "générer le round suivant" est bloqué tant que
+le round en cours a un score manquant. L'organisateur peut cependant modifier
+un score à tout moment, y compris après coup — cela recalcule le classement
+mais ne régénère jamais les matchs déjà créés.
+
+**Rôle organisateur** (`league_organizers`, table de jointure
+`league_id`/`profile_id`) : distinct de `is_admin`, scopé à une seule ligue.
+Un admin a toujours les droits d'organisateur sur toutes les ligues (vérifié
+explicitement côté policies RLS et côté pages via `profile.is_admin ||
+league.organizerIds.includes(userId)`), mais l'inverse n'est pas vrai — un
+organisateur de ligue simple ne devient pas admin. Le droit de **créer** une
+ligue (`profiles.can_create_leagues`) est distinct du rôle d'organisateur
+d'une ligue déjà créée ; il s'attribue depuis `admin/page.tsx` →
+`AdminLeaguesBlock.tsx`, avec exactement le même fonctionnement que
+l'attribution du rôle admin dans `SettingsClient.tsx` (recherche + chip +
+bouton, liste des organisateurs actuels avec bouton de retrait).
+
+**Preuve photo d'un match** (`league_matches.proof_path`) : seul usage du
+projet d'un bucket Storage **privé** (`league-match-proofs`, `public:
+false`), à distinguer du bucket public `avatars` (§5 de la migration
+`0005`). RLS sur `storage.objects` conditionnée à
+`(storage.foldername(name))[1]` = l'id du match, vérifié contre
+`player_a_id`/`player_b_id`/`is_league_organizer()` (migration `0014`).
+Conséquence pratique : l'affichage d'une preuve passe toujours par
+`createSignedUrl()` (URL signée, 3600s) côté `league-loader.ts`, jamais par
+`getPublicUrl()` — une tentative de lecture par un visiteur sans droit
+échoue silencieusement côté Storage (l'URL signée reste `null`), ce qui
+est le comportement voulu plutôt qu'une erreur affichée. Formats acceptés :
+jpeg/png uniquement (migration `0019`).
+
+**Intégration au Programme** : un évènement peut être lié à un match de
+ligue (`events.league_match_id`, `ON DELETE SET NULL` — supprimer la ligue
+ne supprime jamais les évènements, seul le lien disparaît). `EventForm`
+propose automatiquement les matchs de ligue en attente du créateur comme
+candidats de liaison ; `EventModal` affiche alors une section "Match de
+ligue" et ouvre `MatchResultModal` (le même composant que les vues
+joueur/organisateur de la ligue) pour saisir le score.
+
+**Annonces ciblées sur une ligue** (`announcements.target_league_id`, `ON
+DELETE CASCADE` — supprimer la ligue supprime ses annonces) : un
+organisateur peut publier une annonce dont la cible (membres de sa ligue)
+est fixe et non modifiable (`AnnouncementForm` prop `fixedLeagueTarget`,
+badge en lecture seule à la place du sélecteur de communauté habituel). Une
+annonce ciblée sur une ligue et une annonce ciblée sur une communauté (ou
+globale) cohabitent dans le même flux `announcements` : chacune est visible
+selon sa propre cible. Seul le champ `banner` (bandeau épinglé en haut de
+l'app) est un emplacement unique partagé par **toutes** les annonces
+confondues — en activer un nouveau désactive implicitement le précédent,
+qu'il soit d'origine admin ou ligue.
+
+Le calcul de visibilité d'une annonce (communauté, ligue, ou globale) est
+centralisé dans `lib/announcements-visibility.ts`
+(`isAnnouncementVisibleTo`), utilisé à la fois par `announcements/page.tsx`
+et par le layout global `(app)/layout.tsx` (bandeau + compteur de
+notifications non lues). Ce prédicat partagé corrige un bug réel : avant son
+extraction, le layout global calculait la visibilité du bandeau/compteur
+avec sa propre logique divergente (ne filtrait que sur la communauté,
+jamais sur la ligue), exposant par exemple une annonce de ligue à un membre
+qui n'en faisait pas partie. Toute nouvelle route qui affiche des annonces
+doit réutiliser ce prédicat plutôt que refiltrer à la main.
+
+**Revalidation** : les données de ligue apparaissent sur trois routes
+indépendantes (`/communities` — bouton "voir la ligue en cours",
+`/leaderboard` — encart détaillé, `/programme` — score d'un match lié à un
+évènement) en plus des pages de la ligue elle-même. `league-actions.ts`
+centralise cela dans `revalidateLeaguePaths()`, appelée par toute mutation,
+plutôt que de revalider au cas par cas selon l'action.

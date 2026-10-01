@@ -41,6 +41,7 @@ export function LeaderboardClient({
 
   const data = dataByFilter[filter] ?? dataByFilter.tous;
   const effectiveSortKey = data.competitive ? sortKey : "games";
+  const leagueSummary = filter !== "tous" ? leagueSummaries[filter] : undefined;
 
   const sortedRows = useMemo(() => {
     const rows = [...data.rows];
@@ -70,50 +71,47 @@ export function LeaderboardClient({
         ))}
       </div>
 
-      {filter !== "tous" && leagueSummaries[filter] && (
+      {leagueSummary && (
         <div className="section-card">
-          {(() => {
-            const summary = leagueSummaries[filter];
-            return (
-              <>
-                <h2 className="section-subtitle">{summary.leagueName}</h2>
-                {summary.resultsDeadline && (
-                  <p className="field-note">
-                    {t("league.widget.deadline", { date: shortDate(summary.resultsDeadline) })}
-                  </p>
-                )}
-                {summary.isOrganizer ? (
-                  <>
-                    <div className="form-label">{t("league.admin.completion", { pct: summary.completionPct })}</div>
-                    <div className="league-progress-track">
-                      <div className="league-progress-fill" style={{ width: `${summary.completionPct}%` }} />
-                    </div>
-                  </>
-                ) : summary.isParticipant ? (
-                  <>
-                    <p className="field-note">{t("league.widget.myMatchesToPlay", { n: summary.myPendingMatches })}</p>
-                    {summary.myRecord && (
-                      <div className="lb-wdl" style={{ margin: "6px 0" }}>
-                        <span className="w">{summary.myRecord.wins}</span>
-                        <span className="sep">/</span>
-                        <span className="d">{summary.myRecord.ties}</span>
-                        <span className="sep">/</span>
-                        <span className="lo">{summary.myRecord.losses}</span>
-                      </div>
-                    )}
-                  </>
-                ) : null}
-                <Link href={`/communities/${filter}/leagues/${summary.leagueId}${summary.isOrganizer ? "/admin" : ""}`}>
-                  <Button variant="outline" full style={{ marginTop: 10 }}>
-                    {summary.isOrganizer ? t("league.manageButton") : t("league.viewButton")}
-                  </Button>
-                </Link>
-              </>
-            );
-          })()}
+          <h2 className="section-subtitle">{leagueSummary.leagueName}</h2>
+          {leagueSummary.resultsDeadline && (
+            <p className="field-note">
+              {t("league.widget.deadline", { date: shortDate(leagueSummary.resultsDeadline) })}
+            </p>
+          )}
+          {leagueSummary.isOrganizer ? (
+            <>
+              <div className="form-label">{t("league.admin.completion", { pct: leagueSummary.completionPct })}</div>
+              <div className="league-progress-track">
+                <div className="league-progress-fill" style={{ width: `${leagueSummary.completionPct}%` }} />
+              </div>
+            </>
+          ) : leagueSummary.isParticipant ? (
+            <>
+              <p className="field-note">
+                {t("league.widget.myMatchesToPlay", { n: leagueSummary.myPendingMatches })}
+              </p>
+              {leagueSummary.myRecord && (
+                <div className="lb-wdl" style={{ margin: "6px 0" }}>
+                  <span className="w">{leagueSummary.myRecord.wins}</span>
+                  <span className="sep">/</span>
+                  <span className="d">{leagueSummary.myRecord.ties}</span>
+                  <span className="sep">/</span>
+                  <span className="lo">{leagueSummary.myRecord.losses}</span>
+                </div>
+              )}
+            </>
+          ) : null}
+          <Link
+            href={`/communities/${filter}/leagues/${leagueSummary.leagueId}${leagueSummary.isOrganizer ? "/admin" : ""}`}
+          >
+            <Button variant="outline" full style={{ marginTop: 10 }}>
+              {leagueSummary.isOrganizer ? t("league.manageButton") : t("league.viewButton")}
+            </Button>
+          </Link>
         </div>
       )}
-      {filter !== "tous" && !leagueSummaries[filter] && canCreateLeagues && (
+      {filter !== "tous" && !leagueSummary && canCreateLeagues && (
         <div className="section-card">
           <Link href={`/communities/${filter}/leagues/new`}>
             <Button variant="outline" full>

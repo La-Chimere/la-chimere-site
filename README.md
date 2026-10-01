@@ -1,6 +1,6 @@
 # La Chimère — site web du club
 
-Site web du club de figurines et de jeux **La Chimère** : programme des évènements, gestion des clés du local, communautés de jeu et classement.
+Site web du club de figurines et de jeux **La Chimère** : programme des évènements, gestion des clés du local, communautés de jeu, classement et ligues communautaires.
 
 Ce dépôt est **public** simplement pour rester gratuit à héberger (dépôt public GitHub, hébergement Vercel gratuit) — aucune donnée sensible n'y est stockée. Il n'y a pas de licence open source attachée : c'est le code d'un outil interne au club, pas un projet destiné à être réutilisé ailleurs.
 
