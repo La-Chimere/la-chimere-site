@@ -6,9 +6,19 @@ import { BackButton } from "@/components/ui/BackButton";
 import { Button } from "@/components/ui/Button";
 import { LeagueStandingsTable } from "@/components/leagues/LeagueStandingsTable";
 import { MatchResultModal } from "@/components/leagues/MatchResultModal";
+import { FactionIcon } from "@/components/leagues/FactionIcon";
 import { updateParticipantArmy } from "@/lib/league-actions";
 import { useT } from "@/components/i18n/LocaleProvider";
 import type { League, LeagueMatch } from "@/lib/league-types";
+import { WARHAMMER_40K_FACTIONS, type WarhammerFaction } from "@/lib/warhammer-factions";
+
+const FACTION_GROUPS: WarhammerFaction["group"][] = ["imperium", "spaceMarines", "chaos", "xenos"];
+const FACTION_GROUP_KEYS: Record<WarhammerFaction["group"], string> = {
+  imperium: "league.faction.group.imperium",
+  spaceMarines: "league.faction.group.spaceMarines",
+  chaos: "league.faction.group.chaos",
+  xenos: "league.faction.group.xenos",
+};
 
 interface LeagueClientProps {
   league: League;
@@ -117,15 +127,27 @@ export function LeagueClient({ league, communityId, currentUserId, isOrganizer }
 
             {myParticipant && (
               <div className="form-field" style={{ marginTop: 14 }}>
-                <label className="form-label">{t("league.myArmy")}</label>
+                <label className="form-label">
+                  <FactionIcon army={armyDraft ?? myParticipant.army} /> {t("league.myArmy")}
+                </label>
                 <div className="admin-add-key-row">
-                  <input
+                  <select
                     className="form-input"
                     style={{ flex: 1 }}
                     value={armyDraft ?? myParticipant.army ?? ""}
                     onChange={(e) => setArmyDraft(e.target.value)}
-                    placeholder={t("league.armyPlaceholder")}
-                  />
+                  >
+                    <option value="">{t("league.armyPlaceholder")}</option>
+                    {FACTION_GROUPS.map((group) => (
+                      <optgroup key={group} label={t(FACTION_GROUP_KEYS[group])}>
+                        {WARHAMMER_40K_FACTIONS.filter((f) => f.group === group).map((f) => (
+                          <option key={f.slug} value={f.name}>
+                            {f.name}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
+                  </select>
                   <button
                     type="button"
                     className="join-btn small"
@@ -160,7 +182,7 @@ export function LeagueClient({ league, communityId, currentUserId, isOrganizer }
                   .filter((p) => p.army)
                   .map((p) => (
                     <span className="tag genre" key={p.id}>
-                      {p.displayName} · {p.army}
+                      <FactionIcon army={p.army} /> {p.displayName} · {p.army}
                     </span>
                   ))}
               </div>

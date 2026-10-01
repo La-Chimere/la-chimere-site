@@ -106,6 +106,7 @@ fichier déjà appliqué en production, toujours en ajouter un nouveau.
 | `0017_league_deadline.sql` | `leagues.results_deadline` (date limite de saisie des résultats, purement informative). |
 | `0018_league_fk_cascade.sql` | Corrige deux FK posées sans `ON DELETE` dans `0013` (`events.league_match_id`, `announcements.target_league_id`), qui bloquaient silencieusement la suppression d'une ligue encore référencée. |
 | `0019_league_match_proofs_mime_types.sql` | Restreint le bucket `league-match-proofs` aux formats `image/jpeg`/`image/png` (retire `image/webp`). |
+| `0020_faction_icons_bucket.sql` | Bucket public `faction-icons` (icônes de faction Warhammer 40,000 du sélecteur d'armée, voir §13 — fichiers uploadés une fois via un script `service_role` hors application, pas de policy d'écriture authentifiée). |
 
 **Convention RLS du projet** (posée dans `0001`, à respecter dans toute
 nouvelle migration) : chaque table a RLS activé, mais les mutations
@@ -444,6 +445,19 @@ avec sa propre logique divergente (ne filtrait que sur la communauté,
 jamais sur la ligue), exposant par exemple une annonce de ligue à un membre
 qui n'en faisait pas partie. Toute nouvelle route qui affiche des annonces
 doit réutiliser ce prédicat plutôt que refiltrer à la main.
+
+**Armée du participant** (`league_participants.army`, texte libre côté base) :
+le choix se fait via une liste figée de factions jouables en matched-play
+(`lib/warhammer-factions.ts`), regroupées Imperium/Space Marines/Chaos/Xenos
+— volontairement réduite (pas de sous-factions cosmétiques, pas d'entrées
+Imperium non standalone). Les icônes associées ne sont **pas** commitées
+dans ce dépôt public : elles sont hébergées dans le bucket Storage public
+`faction-icons` (migration `0020`) et seulement référencées par URL
+(`factionIconUrl()`), ce qui évite de republier dans le code source des
+dessins qui ne nous appartiennent pas. `FactionIcon` n'affiche une icône que
+si la valeur stockée correspond exactement à un nom de la liste figée — une
+valeur saisie librement avant l'introduction de cette liste reste affichée
+en texte seul.
 
 **Revalidation** : les données de ligue apparaissent sur trois routes
 indépendantes (`/communities` — bouton "voir la ligue en cours",

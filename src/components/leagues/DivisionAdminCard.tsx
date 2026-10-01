@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { DangerConfirmButton } from "@/components/ui/DangerConfirmButton";
+import { FactionIcon } from "@/components/leagues/FactionIcon";
 import { MemberPicker, type PickableMember } from "@/components/ui/MemberPicker";
 import { CheckIcon } from "@/components/ui/icons";
 import {
@@ -63,7 +64,7 @@ export function DivisionAdminCard({ league, division, communityMembers, onOpenMa
         return (
           <div className="admin-row" key={p.id}>
             <span className="name">
-              {p.displayName}
+              <FactionIcon army={p.army} /> {p.displayName}
               {standing && (
                 <span className="sub">
                   {p.army ? `${p.army} · ` : ""}
