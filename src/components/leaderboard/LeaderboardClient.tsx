@@ -133,6 +133,7 @@ export function LeaderboardClient({
         </div>
       </div>
 
+      <div data-tour="lb-board">
       <h1 className="page-title">{t("leaderboard.title")}</h1>
 
       <div className="section-card">
@@ -182,6 +183,7 @@ export function LeaderboardClient({
             </div>
           ))
         )}
+      </div>
       </div>
     </div>
   );

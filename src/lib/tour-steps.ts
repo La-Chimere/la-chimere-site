@@ -24,11 +24,11 @@ export const TOURS: Record<string, TourStep[]> = {
     { id: "banner", target: ".announce", centerFallback: true },
   ],
   leaderboard: [
-    { id: "intro", target: ".page-title" },
+    { id: "intro", target: "[data-tour=\"lb-board\"]" },
     { id: "league", target: '[data-tour="lb-wh40k"]' },
   ],
-  communities: [{ id: "intro", target: ".page-title" }],
-  keys: [{ id: "intro", target: ".page-title" }],
+  communities: [{ id: "intro", target: ".page" }],
+  keys: [{ id: "intro", target: ".page" }],
   announcements: [
     { id: "announcements", target: '[data-tour="an-announcements"]' },
     { id: "notifications", target: '[data-tour="an-notifications"]' },

@@ -39,7 +39,8 @@ export function AnnouncementsClient({
 
   return (
     <div className="page">
-      <div className="an-section-head" data-tour="an-announcements">
+      <div data-tour="an-announcements">
+      <div className="an-section-head">
         <h1 className="page-title">{t("announcements.title")}</h1>
         <div className="an-section-actions">
           <button
@@ -73,7 +74,10 @@ export function AnnouncementsClient({
         ))
       )}
 
-      <div className="an-section-head" data-tour="an-notifications">
+      </div>
+
+      <div data-tour="an-notifications">
+      <div className="an-section-head">
         <h1 className="page-title">{t("notifications.title")}</h1>
         <div className="an-section-actions">
           <button
@@ -102,6 +106,7 @@ export function AnnouncementsClient({
       ) : (
         notifications.map((n) => <NotificationCard key={n.id} notification={n} />)
       )}
+      </div>
 
       {isAdmin && (
         <Fab
