@@ -510,7 +510,7 @@ const fr: Record<string, string> = {
   "tour.leaderboard.intro.b": "Il montre qui joue le plus. Les scores (victoires, défaites) dépendent des communautés et peuvent être affichés ou masqués.",
   "tour.leaderboard.league": "Clique sur le bouton Warhammer 40k pour afficher la compétition.",
   "tour.communities.intro": "Les communautés de jeu.",
-  "tour.communities.intro.b": "Rejoins celles qui t'intéressent pour voir leurs évènements.",
+  "tour.communities.intro.b": "Tu peux rejoindre une communauté en allant sur la page de ton profil.",
   "tour.keys.intro": "Ici tu indiques si tu as une clé du local.",
   "tour.keys.intro.b": "Tu peux aussi la transmettre à un autre membre.",
   "tour.announcements.announcements": "Les annonces de l'admin sont affichées ici pour tous les membres concernés.",

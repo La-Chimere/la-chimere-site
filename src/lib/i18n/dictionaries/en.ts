@@ -508,7 +508,7 @@ const en: Record<string, string> = {
   "tour.leaderboard.intro.b": "It shows who plays the most. Scores (wins, losses) depend on the communities and can be shown or hidden.",
   "tour.leaderboard.league": "Tap the Warhammer 40k button to show the competition.",
   "tour.communities.intro": "The game communities.",
-  "tour.communities.intro.b": "Join the ones you like to see their events.",
+  "tour.communities.intro.b": "You can join a community by going to your profile page.",
   "tour.keys.intro": "Here you say whether you have a key to the club.",
   "tour.keys.intro.b": "You can also hand it over to another member.",
   "tour.announcements.announcements": "Admin announcements are shown here to all the members concerned.",
