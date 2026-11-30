@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useT } from "@/components/i18n/LocaleProvider";
+import { createClient } from "@/lib/supabase/client";
 import {
   BANNER_DISMISSED_EVENT,
   BELL_TOUR,
@@ -18,24 +19,40 @@ interface StoredState {
   seen: string[];
 }
 
-function readState(storageKey: string): StoredState {
-  try {
-    const raw = window.localStorage.getItem(storageKey);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<StoredState>;
-      return { skipped: !!parsed.skipped, seen: Array.isArray(parsed.seen) ? parsed.seen : [] };
-    }
-  } catch {
-    // localStorage indisponible (navigation privée…) : on considère « jamais vu ».
-  }
-  return { skipped: false, seen: [] };
+// Mémoire du tutoriel : localStorage (immédiat) + métadonnées du compte
+// Supabase (user_metadata.tour), pour que le tutoriel ne se rejoue pas sur un
+// autre appareil. `serverTour` = état venu du serveur pour l'utilisateur connecté.
+let serverTour: StoredState | null = null;
+
+function parseState(raw: unknown): StoredState {
+  const p = (raw ?? {}) as Partial<StoredState>;
+  return { skipped: !!p.skipped, seen: Array.isArray(p.seen) ? p.seen.filter((x) => typeof x === "string") : [] };
 }
 
-function writeState(storageKey: string, state: StoredState) {
+function readState(storageKey: string, withServer: boolean): StoredState {
+  let local: StoredState = { skipped: false, seen: [] };
+  try {
+    const raw = window.localStorage.getItem(storageKey);
+    if (raw) local = parseState(JSON.parse(raw));
+  } catch {
+    // localStorage indisponible (navigation privée…) : on se fie au serveur.
+  }
+  if (!withServer || !serverTour) return local;
+  return {
+    skipped: local.skipped || serverTour.skipped,
+    seen: Array.from(new Set([...local.seen, ...serverTour.seen])),
+  };
+}
+
+function writeState(storageKey: string, state: StoredState, persist: boolean) {
   try {
     window.localStorage.setItem(storageKey, JSON.stringify(state));
   } catch {
-    // ignoré : au pire le tutoriel se rejouera.
+    // ignoré
+  }
+  if (persist) {
+    serverTour = state;
+    void createClient().auth.updateUser({ data: { tour: state } });
   }
 }
 
@@ -48,6 +65,8 @@ export function restartTour() {
   } catch {
     // ignoré
   }
+  serverTour = { skipped: false, seen: [] };
+  void createClient().auth.updateUser({ data: { tour: serverTour } });
   window.dispatchEvent(new Event(TOUR_RESTART_EVENT));
 }
 
@@ -72,6 +91,7 @@ interface EngineProps {
   restartable?: boolean;
   delay?: number;
   enabled?: boolean;
+  persist?: boolean;
   onComplete?: () => void;
 }
 
@@ -84,6 +104,7 @@ function TourEngine({
   restartable,
   delay = 700,
   enabled = true,
+  persist = false,
   onComplete,
 }: EngineProps) {
   const { t } = useT();
@@ -104,7 +125,7 @@ function TourEngine({
   // Démarrage : seulement si jamais vu, pas ignoré, et après le rendu de la page.
   useEffect(() => {
     if (!enabled) return;
-    const state = readState(storageKey);
+    const state = readState(storageKey, persist);
     if (state.skipped || state.seen.includes(tourId)) return;
     const timer = window.setTimeout(() => {
       const usable = steps.filter(usableStep);
@@ -114,7 +135,7 @@ function TourEngine({
       }
     }, delay);
     return () => window.clearTimeout(timer);
-  }, [tourId, steps, storageKey, tick, delay, enabled]);
+  }, [tourId, steps, storageKey, tick, delay, enabled, persist]);
 
   const step = active?.[index] ?? null;
 
@@ -161,15 +182,19 @@ function TourEngine({
 
   const finish = useCallback(
     (skipped: boolean) => {
-      const state = readState(storageKey);
-      writeState(storageKey, {
-        skipped: state.skipped || skipped,
-        seen: state.seen.includes(tourId) ? state.seen : [...state.seen, tourId],
-      });
+      const state = readState(storageKey, persist);
+      writeState(
+        storageKey,
+        {
+          skipped: state.skipped || skipped,
+          seen: state.seen.includes(tourId) ? state.seen : [...state.seen, tourId],
+        },
+        persist,
+      );
       setActive(null);
       if (!skipped) onComplete?.();
     },
-    [storageKey, tourId, onComplete],
+    [storageKey, tourId, persist, onComplete],
   );
 
   const next = useCallback(() => {
@@ -242,13 +267,18 @@ function TourEngine({
 // principal (chemins à un seul segment), mémorisé par compte sur l'appareil.
 // Un message sur la cloche s'ajoute 5 s après la fin d'un parcours ou la
 // fermeture d'un bandeau d'alerte.
-export function AppTour({ userId }: { userId: string }) {
+export function AppTour({ userId, initialState }: { userId: string; initialState: unknown }) {
   const pathname = usePathname();
   const segments = (pathname ?? "").split("/").filter(Boolean);
   const page = segments.length === 1 ? segments[0] : "";
   const steps = TOURS[page] ?? null;
   const [bellOn, setBellOn] = useState(false);
   const storageKey = `${TOUR_STORAGE_PREFIX}${userId}`;
+
+  // État serveur de l'utilisateur (avant le démarrage des bulles, qui attendent 700 ms).
+  useEffect(() => {
+    serverTour = parseState(initialState);
+  }, [initialState]);
 
   useEffect(() => {
     const show = () => setBellOn(true);
@@ -271,6 +301,7 @@ export function AppTour({ userId }: { userId: string }) {
           storageKey={storageKey}
           i18nPrefix={`tour.${page}`}
           restartable
+          persist
           onComplete={() => setBellOn(true)}
         />
       )}
@@ -280,6 +311,7 @@ export function AppTour({ userId }: { userId: string }) {
         storageKey={storageKey}
         i18nPrefix="tour.bell"
         restartable
+        persist
         enabled={bellOn}
         delay={5000}
       />

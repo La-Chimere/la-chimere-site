@@ -91,7 +91,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       {bannerText && <AlertBanner text={bannerText} />}
       <main>{children}</main>
       <BottomNav isAdmin={isAdmin} />
-      <AppTour userId={user.id} />
+      <AppTour userId={user.id} initialState={user.user_metadata?.tour} />
     </div>
   );
 }
