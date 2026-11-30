@@ -1,38 +1,52 @@
 // Étapes du tutoriel de découverte. Chaque étape pointe un élément de la page
 // via `target` (sélecteur CSS, en pratique un attribut data-tour) ; sans
 // `target`, la bulle s'affiche au centre. Une étape dont l'élément est absent
-// (ex. aucun évènement dans la semaine) est simplement sautée.
-// Les textes vivent dans les dictionnaires, clés `tour.<tourId>.<id>`.
+// (ex. aucun évènement dans la semaine) est sautée, sauf si `centerFallback`
+// est posé : la bulle s'affiche alors au centre.
+// Les textes vivent dans les dictionnaires : `tour.<tourId>.<id>` = ligne en
+// gras, `tour.<tourId>.<id>.b` = description (facultative).
 
 export interface TourStep {
   id: string;
   target?: string;
-  adminOnly?: boolean;
+  centerFallback?: boolean;
 }
 
+// Un parcours par écran (chemin à un seul segment : /programme, /admin…).
 export const TOURS: Record<string, TourStep[]> = {
   programme: [
     { id: "welcome" },
-    { id: "dates", target: '[data-tour="dates"]' },
+    { id: "events", target: '[data-tour="events"]' },
+    { id: "keyOk", target: ".day-head .tag.ok" },
+    { id: "keyNo", target: ".day-head .tag.warn" },
     { id: "avail", target: '[data-tour="avail"]' },
     { id: "filters", target: '[data-tour="filters"]' },
-    { id: "event", target: ".event-card:not(.avail-card)" },
-    { id: "key", target: ".day-head .tag" },
-    { id: "fab", target: '[data-tour="fab"]' },
-    { id: "bell", target: '[data-tour="bell"]' },
-    { id: "avatar", target: '[data-tour="avatar"]' },
-    { id: "navLeaderboard", target: '[data-tour="nav-leaderboard"]' },
-    { id: "navCommunities", target: '[data-tour="nav-communities"]' },
-    { id: "navAdmin", target: '[data-tour="nav-admin"]', adminOnly: true },
+    { id: "banner", target: ".announce", centerFallback: true },
   ],
-  leaderboard: [{ id: "intro", target: ".page-title" }],
+  leaderboard: [
+    { id: "intro", target: ".page-title" },
+    { id: "league", target: '[data-tour="lb-wh40k"]' },
+  ],
   communities: [{ id: "intro", target: ".page-title" }],
   keys: [{ id: "intro", target: ".page-title" }],
-  admin: [{ id: "intro" }],
+  announcements: [
+    { id: "announcements", target: '[data-tour="an-announcements"]' },
+    { id: "notifications", target: '[data-tour="an-notifications"]' },
+  ],
+  admin: [
+    { id: "keys", target: '[data-tour="admin-keys"]' },
+    { id: "members", target: '[data-tour="admin-members"]' },
+    { id: "communities", target: '[data-tour="admin-communities"]' },
+  ],
 };
+
+// Message sur la cloche : affiché une fois, 5 s après la fin d'un parcours
+// ou la fermeture d'un bandeau d'alerte.
+export const BELL_TOUR: TourStep[] = [{ id: "bell", target: '[data-tour="bell"]' }];
 
 // Bulles d'accueil avant connexion (page de création de compte).
 export const SIGNUP_TOUR: TourStep[] = [{ id: "hello" }, { id: "perks" }, { id: "admins" }];
 
 export const TOUR_STORAGE_PREFIX = "chimere-tour:";
 export const TOUR_RESTART_EVENT = "chimere-tour-restart";
+export const BANNER_DISMISSED_EVENT = "chimere-banner-dismissed";

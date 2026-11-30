@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useT } from "@/components/i18n/LocaleProvider";
+import { BANNER_DISMISSED_EVENT } from "@/lib/tour-steps";
 
 interface AlertBannerProps {
   text: string;
@@ -15,7 +16,10 @@ export function AlertBanner({ text }: AlertBannerProps) {
   return (
     <div className="announce">
       <span className="txt">📣 {text}</span>
-      <button type="button" onClick={() => setDismissed(true)} aria-label={t("common.hide")}>
+      <button type="button" onClick={() => {
+          setDismissed(true);
+          window.dispatchEvent(new Event(BANNER_DISMISSED_EVENT));
+        }} aria-label={t("common.hide")}>
         ×
       </button>
     </div>

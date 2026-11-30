@@ -220,7 +220,7 @@ export function ProgrammeClient({
         </div>
       </div>
 
-      <div className={`events-list-scroll ${calView ? "cal-mode" : ""}`}>
+      <div data-tour="events" className={`events-list-scroll ${calView ? "cal-mode" : ""}`}>
         {navPending && (
           <div className="loading-overlay">
             <div className="spinner" />

@@ -39,7 +39,7 @@ export function AnnouncementsClient({
 
   return (
     <div className="page">
-      <div className="an-section-head">
+      <div className="an-section-head" data-tour="an-announcements">
         <h1 className="page-title">{t("announcements.title")}</h1>
         <div className="an-section-actions">
           <button
@@ -73,7 +73,7 @@ export function AnnouncementsClient({
         ))
       )}
 
-      <div className="an-section-head">
+      <div className="an-section-head" data-tour="an-notifications">
         <h1 className="page-title">{t("notifications.title")}</h1>
         <div className="an-section-actions">
           <button

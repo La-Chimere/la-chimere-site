@@ -52,7 +52,7 @@ export async function requireLeagueOrganizer(leagueId: string) {
       .eq("league_id", leagueId)
       .eq("profile_id", user.id)
       .maybeSingle();
-    if (!organizer) throw new Error("Réservé à l'organisateur de cette ligue.");
+    if (!organizer) throw new Error("Réservé à l'organisateur de cette compétition.");
   }
 
   return {

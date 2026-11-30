@@ -52,7 +52,7 @@ export function AdminCommunitiesBlock({ communities }: AdminCommunitiesBlockProp
   }
 
   return (
-    <>
+    <div data-tour="admin-communities">
       <h1 className="page-title">{t("admin.communities.title")}</h1>
       <div className="section-card">
         <button type="button" className="modal-join" onClick={openNew} style={{ marginBottom: 10 }}>
@@ -117,6 +117,6 @@ export function AdminCommunitiesBlock({ communities }: AdminCommunitiesBlockProp
           </button>
         </div>
       </Modal>
-    </>
+    </div>
   );
 }

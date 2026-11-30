@@ -362,6 +362,8 @@ rabattre sur une valeur par défaut.
 
 ## 13. Fonctionnalité Ligues
 
+> Dans l'interface, les « ligues » s'appellent désormais **compétitions** (textes FR/EN uniquement). Les noms de code, tables, clés i18n et routes (`league…`, `/leagues/`) restent inchangés.
+
 Système de ligues communautaires (ex. ligue Warhammer 40,000) : divisions,
 quatre formats de compétition, classement, et un rôle d'organisateur scopé à
 une ligue précise, distinct de `is_admin`. Migrations `0013` à `0019`
@@ -472,5 +474,5 @@ Bulles guidées affichées à la première arrivée (OK = suivante, Ignorer = to
 
 - Moteur : `src/components/tour/Tour.tsx` (`AppTour` monté dans `(app)/layout.tsx`, `SignupTour` dans la page `/signup`). Étapes dans `src/lib/tour-steps.ts` ; textes dans les dictionnaires, clés `tour.<écran>.<étape>` (FR et EN).
 - Une étape pointe un élément via un sélecteur CSS (attributs `data-tour="…"` posés sur Header, BottomNav, ProgrammeClient) ; si l élément est absent (ex. aucun évènement), l étape est sautée.
-- Un mini-parcours par écran principal (Programme, Classement, Communautés, Clés, Admin), vu une seule fois.
+- Un mini-parcours par écran principal (Programme, Classement, Communautés, Clés, Annonces, Admin ; chemins à un seul segment), vu une seule fois. Un message sur la cloche s'ajoute 5 s après la fin d'un parcours ou la fermeture d'un bandeau d'alerte (évènement `chimere-banner-dismissed`).
 - Mémoire : `localStorage` clé `chimere-tour:<userId>` (`{skipped, seen[]}`), donc par appareil et par compte ; pas de migration. Le bouton « Revoir le tutoriel » des Réglages appelle `restartTour()`.

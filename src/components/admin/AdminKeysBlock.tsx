@@ -64,7 +64,7 @@ export function AdminKeysBlock({ members, settings }: AdminKeysBlockProps) {
   const editingHolderCount = editingTotal === "total_keys" ? keyHolders.length : exitKeyHolders.length;
 
   return (
-    <>
+    <div data-tour="admin-keys">
       <h1 className="page-title">{t("admin.keys.title")}</h1>
       <div className="section-card">
         <div className="form-field">
@@ -199,6 +199,6 @@ export function AdminKeysBlock({ members, settings }: AdminKeysBlockProps) {
           </button>
         </div>
       </Modal>
-    </>
+    </div>
   );
 }

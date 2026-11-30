@@ -64,6 +64,7 @@ export function LeaderboardClient({
             key={c.id}
             variant="outline"
             active={filter === c.id}
+            data-tour={c.key === "warhammer-40k" ? "lb-wh40k" : undefined}
             onClick={() => setFilter(c.id)}
           >
             {c.label}

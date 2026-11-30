@@ -47,7 +47,7 @@ export function AdminMembersBlock({
   }, [sortedMembers, query]);
 
   return (
-    <>
+    <div data-tour="admin-members">
       <h1 className="page-title">{t("admin.members.title")}</h1>
       <div className="section-card">
         <div className="admin-stats">
@@ -137,6 +137,6 @@ export function AdminMembersBlock({
           </button>
         </div>
       </Modal>
-    </>
+    </div>
   );
 }

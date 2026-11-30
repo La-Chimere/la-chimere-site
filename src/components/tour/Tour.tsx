@@ -1,9 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useT } from "@/components/i18n/LocaleProvider";
 import {
+  BANNER_DISMISSED_EVENT,
+  BELL_TOUR,
   SIGNUP_TOUR,
   TOURS,
   TOUR_RESTART_EVENT,
@@ -57,16 +59,33 @@ function visibleTarget(step: TourStep): HTMLElement | null {
   return r.width > 0 && r.height > 0 ? el : null;
 }
 
+// Une étape reste affichable si son élément existe, ou si elle accepte d'être centrée.
+function usableStep(step: TourStep): boolean {
+  return !step.target || !!step.centerFallback || !!visibleTarget(step);
+}
+
 interface EngineProps {
   tourId: string;
   steps: TourStep[];
   storageKey: string;
   i18nPrefix: string;
   restartable?: boolean;
+  delay?: number;
+  enabled?: boolean;
+  onComplete?: () => void;
 }
 
 // Moteur : affiche les étapes une à une (OK = suivante, Ignorer = tout arrêter).
-function TourEngine({ tourId, steps, storageKey, i18nPrefix, restartable }: EngineProps) {
+function TourEngine({
+  tourId,
+  steps,
+  storageKey,
+  i18nPrefix,
+  restartable,
+  delay = 700,
+  enabled = true,
+  onComplete,
+}: EngineProps) {
   const { t } = useT();
   const [active, setActive] = useState<TourStep[] | null>(null);
   const [index, setIndex] = useState(0);
@@ -84,17 +103,18 @@ function TourEngine({ tourId, steps, storageKey, i18nPrefix, restartable }: Engi
 
   // Démarrage : seulement si jamais vu, pas ignoré, et après le rendu de la page.
   useEffect(() => {
+    if (!enabled) return;
     const state = readState(storageKey);
     if (state.skipped || state.seen.includes(tourId)) return;
     const timer = window.setTimeout(() => {
-      const usable = steps.filter((s) => !s.target || visibleTarget(s));
+      const usable = steps.filter(usableStep);
       if (usable.length > 0) {
         setIndex(0);
         setActive(usable);
       }
-    }, 700);
+    }, delay);
     return () => window.clearTimeout(timer);
-  }, [tourId, steps, storageKey, tick]);
+  }, [tourId, steps, storageKey, tick, delay, enabled]);
 
   const step = active?.[index] ?? null;
 
@@ -147,15 +167,16 @@ function TourEngine({ tourId, steps, storageKey, i18nPrefix, restartable }: Engi
         seen: state.seen.includes(tourId) ? state.seen : [...state.seen, tourId],
       });
       setActive(null);
+      if (!skipped) onComplete?.();
     },
-    [storageKey, tourId],
+    [storageKey, tourId, onComplete],
   );
 
   const next = useCallback(() => {
     if (!active) return;
     // Saute les étapes dont l'élément a disparu entre-temps.
     let i = index + 1;
-    while (i < active.length && active[i].target && !visibleTarget(active[i])) i++;
+    while (i < active.length && !usableStep(active[i])) i++;
     if (i >= active.length) finish(false);
     else setIndex(i);
   }, [active, index, finish]);
@@ -173,6 +194,9 @@ function TourEngine({ tourId, steps, storageKey, i18nPrefix, restartable }: Engi
 
   const last = index === active.length - 1;
   const PAD = 6;
+  const bodyKey = `${i18nPrefix}.${step.id}.b`;
+  const body = t(bodyKey);
+  const hasBody = body !== bodyKey;
 
   return (
     <div className="tour-layer" role="dialog" aria-modal="true">
@@ -194,7 +218,10 @@ function TourEngine({ tourId, steps, storageKey, i18nPrefix, restartable }: Engi
         className="tour-pop"
         style={{ top: pos?.top ?? 0, left: pos?.left ?? 0, visibility: pos ? "visible" : "hidden" }}
       >
-        <p className="tour-text">{t(`${i18nPrefix}.${step.id}`)}</p>
+        <p className="tour-text">
+          <strong>{t(`${i18nPrefix}.${step.id}`)}</strong>
+          {hasBody && <span>{body}</span>}
+        </p>
         <div className="tour-actions">
           <button type="button" className="tour-skip" onClick={() => finish(true)}>
             {t("tour.skip")}
@@ -212,29 +239,52 @@ function TourEngine({ tourId, steps, storageKey, i18nPrefix, restartable }: Engi
 }
 
 // Tutoriel de l'application (après connexion) : un mini-parcours par écran
-// principal, mémorisé par compte sur l'appareil.
-export function AppTour({ userId, isAdmin }: { userId: string; isAdmin: boolean }) {
+// principal (chemins à un seul segment), mémorisé par compte sur l'appareil.
+// Un message sur la cloche s'ajoute 5 s après la fin d'un parcours ou la
+// fermeture d'un bandeau d'alerte.
+export function AppTour({ userId }: { userId: string }) {
   const pathname = usePathname();
-  const page = pathname?.split("/")[1] ?? "";
-  const steps = useMemoSteps(page, isAdmin);
-  if (!steps) return null;
-  return (
-    <TourEngine
-      key={page}
-      tourId={page}
-      steps={steps}
-      storageKey={`${TOUR_STORAGE_PREFIX}${userId}`}
-      i18nPrefix={`tour.${page}`}
-      restartable
-    />
-  );
-}
+  const segments = (pathname ?? "").split("/").filter(Boolean);
+  const page = segments.length === 1 ? segments[0] : "";
+  const steps = TOURS[page] ?? null;
+  const [bellOn, setBellOn] = useState(false);
+  const storageKey = `${TOUR_STORAGE_PREFIX}${userId}`;
 
-function useMemoSteps(page: string, isAdmin: boolean): TourStep[] | null {
-  return useMemo(() => {
-    const all = TOURS[page];
-    return all ? all.filter((s) => !s.adminOnly || isAdmin) : null;
-  }, [page, isAdmin]);
+  useEffect(() => {
+    const show = () => setBellOn(true);
+    const reset = () => setBellOn(false);
+    window.addEventListener(BANNER_DISMISSED_EVENT, show);
+    window.addEventListener(TOUR_RESTART_EVENT, reset);
+    return () => {
+      window.removeEventListener(BANNER_DISMISSED_EVENT, show);
+      window.removeEventListener(TOUR_RESTART_EVENT, reset);
+    };
+  }, []);
+
+  return (
+    <>
+      {steps && (
+        <TourEngine
+          key={page}
+          tourId={page}
+          steps={steps}
+          storageKey={storageKey}
+          i18nPrefix={`tour.${page}`}
+          restartable
+          onComplete={() => setBellOn(true)}
+        />
+      )}
+      <TourEngine
+        tourId="bell"
+        steps={BELL_TOUR}
+        storageKey={storageKey}
+        i18nPrefix="tour.bell"
+        restartable
+        enabled={bellOn}
+        delay={5000}
+      />
+    </>
+  );
 }
 
 // Bulles d'accueil de la page de création de compte (avant connexion).
