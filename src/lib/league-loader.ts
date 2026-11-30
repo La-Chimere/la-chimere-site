@@ -199,13 +199,13 @@ export async function loadLeague(leagueId: string): Promise<League | null> {
   };
 }
 
-// Résumé par communauté pour l'encart de la page Leaderboard — une seule
-// ligue non-fermée prise en compte par communauté (la plus récente), ne
-// recalcule pas le classement complet (pas nécessaire ici).
+// Résumés par communauté pour la page Leaderboard et la page Communautés :
+// toutes les compétitions non-fermées de la communauté (la plus récente en
+// premier), sans recalculer le classement complet (pas nécessaire ici).
 export async function loadCommunityLeagueSummaries(
   userId: string,
   isAdmin: boolean,
-): Promise<Record<string, CommunityLeagueSummary>> {
+): Promise<Record<string, CommunityLeagueSummary[]>> {
   const supabase = await createClient();
 
   const [{ data: leaguesData }, { data: myOrganizerRows }] = await Promise.all([
@@ -222,12 +222,9 @@ export async function loadCommunityLeagueSummaries(
   ]);
 
   const myOrganizerLeagueIds = new Set((myOrganizerRows ?? []).map((r) => r.league_id));
-  const result: Record<string, CommunityLeagueSummary> = {};
+  const result: Record<string, CommunityLeagueSummary[]> = {};
 
   for (const league of leaguesData ?? []) {
-    // La plus récente ligue non-fermée déjà vue l'emporte pour cette communauté.
-    if (result[league.community_id]) continue;
-
     const divisions = league.league_divisions ?? [];
     const matches = divisions.flatMap((d) => d.league_matches ?? []);
     const isParticipant = divisions.some((d) =>
@@ -254,7 +251,7 @@ export async function loadCommunityLeagueSummaries(
 
     const pendingMatches = matches.filter((m) => m.score_a === null).length;
 
-    result[league.community_id] = {
+    (result[league.community_id] ??= []).push({
       leagueId: league.id,
       leagueName: league.name,
       resultsDeadline: league.results_deadline,
@@ -266,7 +263,7 @@ export async function loadCommunityLeagueSummaries(
       pendingMatches,
       completionPct:
         matches.length === 0 ? 0 : Math.round(((matches.length - pendingMatches) / matches.length) * 100),
-    };
+    });
   }
 
   return result;

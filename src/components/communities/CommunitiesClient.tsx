@@ -22,7 +22,7 @@ interface CommunitiesClientProps {
   currentUserId: string;
   isAdmin: boolean;
   canCreateLeagues: boolean;
-  leagueSummaries: Record<string, CommunityLeagueSummary>;
+  leagueSummaries: Record<string, CommunityLeagueSummary[]>;
 }
 
 const PAGE_SIZE = 10;
@@ -144,19 +144,22 @@ export function CommunitiesClient({
 
       {/* Aperçu détaillé (matchs à jouer, % de complétion...) déplacé sur la
           page Leaderboard, plus logique thématiquement — ici juste un lien. */}
-      {singleSelectedId && leagueSummaries[singleSelectedId] && (
+      {singleSelectedId && (leagueSummaries[singleSelectedId]?.length ?? 0) > 0 && (
         <div className="section-card">
-          <Link
-            href={`/communities/${singleSelectedId}/leagues/${leagueSummaries[singleSelectedId].leagueId}`}
-          >
-            <Button variant="outline" full>
-              {t("league.viewCurrentButton")}
-            </Button>
-          </Link>
+          {leagueSummaries[singleSelectedId].map((summary, i) => (
+            <Link
+              key={summary.leagueId}
+              href={`/communities/${singleSelectedId}/leagues/${summary.leagueId}`}
+            >
+              <Button variant="outline" full style={i > 0 ? { marginTop: 8 } : undefined}>
+                {t("league.viewNamedButton", { name: summary.leagueName })}
+              </Button>
+            </Link>
+          ))}
         </div>
       )}
 
-      {singleSelectedId && !leagueSummaries[singleSelectedId] && canCreateLeagues && (
+      {singleSelectedId && !leagueSummaries[singleSelectedId]?.length && canCreateLeagues && (
         <div className="section-card">
           <Link href={`/communities/${singleSelectedId}/leagues/new`}>
             <Button variant="outline" full>

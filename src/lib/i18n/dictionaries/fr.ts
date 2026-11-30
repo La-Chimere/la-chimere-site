@@ -409,6 +409,7 @@ const fr: Record<string, string> = {
   "league.manageButton": "Gérer la compétition",
   "league.viewButton": "Voir la compétition",
   "league.viewCurrentButton": "Voir la compétition en cours",
+  "league.viewNamedButton": "Voir la compétition : {name}",
   "league.createButton": "Créer une compétition",
   "league.notFound": "Cette compétition n'existe pas ou plus.",
   "league.myMatches": "Mes matchs",

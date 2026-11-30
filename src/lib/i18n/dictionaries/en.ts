@@ -407,6 +407,7 @@ const en: Record<string, string> = {
   "league.manageButton": "Manage competition",
   "league.viewButton": "View competition",
   "league.viewCurrentButton": "View current competition",
+  "league.viewNamedButton": "View competition: {name}",
   "league.createButton": "Create a competition",
   "league.notFound": "This competition no longer exists.",
   "league.myMatches": "My matches",

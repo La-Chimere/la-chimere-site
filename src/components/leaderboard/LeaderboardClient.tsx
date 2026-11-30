@@ -14,7 +14,7 @@ import type { CommunityLeagueSummary } from "@/lib/league-types";
 interface LeaderboardClientProps {
   communities: CommunityOption[];
   dataByFilter: Record<string, LeaderboardData>;
-  leagueSummaries: Record<string, CommunityLeagueSummary>;
+  leagueSummaries: Record<string, CommunityLeagueSummary[]>;
   canCreateLeagues: boolean;
 }
 
@@ -41,7 +41,7 @@ export function LeaderboardClient({
 
   const data = dataByFilter[filter] ?? dataByFilter.tous;
   const effectiveSortKey = data.competitive ? sortKey : "games";
-  const leagueSummary = filter !== "tous" ? leagueSummaries[filter] : undefined;
+  const filterSummaries = filter !== "tous" ? (leagueSummaries[filter] ?? []) : [];
 
   const sortedRows = useMemo(() => {
     const rows = [...data.rows];
@@ -72,8 +72,8 @@ export function LeaderboardClient({
         ))}
       </div>
 
-      {leagueSummary && (
-        <div className="section-card">
+      {filterSummaries.map((leagueSummary) => (
+        <div className="section-card" key={leagueSummary.leagueId}>
           <h2 className="section-subtitle">{leagueSummary.leagueName}</h2>
           {leagueSummary.resultsDeadline && (
             <p className="field-note">
@@ -111,8 +111,8 @@ export function LeaderboardClient({
             </Button>
           </Link>
         </div>
-      )}
-      {filter !== "tous" && !leagueSummary && canCreateLeagues && (
+      ))}
+      {filter !== "tous" && filterSummaries.length === 0 && canCreateLeagues && (
         <div className="section-card">
           <Link href={`/communities/${filter}/leagues/new`}>
             <Button variant="outline" full>
