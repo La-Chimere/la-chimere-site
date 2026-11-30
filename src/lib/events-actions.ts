@@ -14,9 +14,13 @@ async function requireUserId() {
 }
 
 // Rejoindre un événement (CDC 12.4).
+// Idempotent : un double clic ou une inscription déjà existante ne provoque plus
+// d'erreur 409 (clé primaire dupliquée) dans les logs Supabase.
 export async function joinEvent(eventId: string) {
   const { supabase, userId } = await requireUserId();
-  await supabase.from("event_participants").insert({ event_id: eventId, profile_id: userId });
+  await supabase
+    .from("event_participants")
+    .upsert({ event_id: eventId, profile_id: userId }, { onConflict: "event_id,profile_id", ignoreDuplicates: true });
   revalidatePath("/programme");
 }
 
@@ -24,7 +28,9 @@ export async function joinEvent(eventId: string) {
 // uniquement — la RLS event_participants_insert le vérifie aussi côté DB).
 export async function addEventParticipant(eventId: string, profileId: string) {
   const { supabase } = await requireUserId();
-  await supabase.from("event_participants").insert({ event_id: eventId, profile_id: profileId });
+  await supabase
+    .from("event_participants")
+    .upsert({ event_id: eventId, profile_id: profileId }, { onConflict: "event_id,profile_id", ignoreDuplicates: true });
   revalidatePath("/programme");
 }
 
