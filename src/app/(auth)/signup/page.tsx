@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { SignupTour } from "@/components/tour/Tour";
 import { SignupWizard } from "@/components/signup/SignupWizard";
 
 export default async function SignupPage() {
@@ -19,5 +20,10 @@ export default async function SignupPage() {
     count: counts.get(c.id) ?? 0,
   }));
 
-  return <SignupWizard communities={communities} />;
+  return (
+    <>
+      <SignupWizard communities={communities} />
+      <SignupTour />
+    </>
+  );
 }

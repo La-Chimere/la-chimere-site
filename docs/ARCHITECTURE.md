@@ -465,3 +465,12 @@ indépendantes (`/communities` — bouton "voir la ligue en cours",
 évènement) en plus des pages de la ligue elle-même. `league-actions.ts`
 centralise cela dans `revalidateLeaguePaths()`, appelée par toute mutation,
 plutôt que de revalider au cas par cas selon l'action.
+
+## 14. Tutoriel de découverte
+
+Bulles guidées affichées à la première arrivée (OK = suivante, Ignorer = tout arrêter, Échap = ignorer).
+
+- Moteur : `src/components/tour/Tour.tsx` (`AppTour` monté dans `(app)/layout.tsx`, `SignupTour` dans la page `/signup`). Étapes dans `src/lib/tour-steps.ts` ; textes dans les dictionnaires, clés `tour.<écran>.<étape>` (FR et EN).
+- Une étape pointe un élément via un sélecteur CSS (attributs `data-tour="…"` posés sur Header, BottomNav, ProgrammeClient) ; si l élément est absent (ex. aucun évènement), l étape est sautée.
+- Un mini-parcours par écran principal (Programme, Classement, Communautés, Clés, Admin), vu une seule fois.
+- Mémoire : `localStorage` clé `chimere-tour:<userId>` (`{skipped, seen[]}`), donc par appareil et par compte ; pas de migration. Le bouton « Revoir le tutoriel » des Réglages appelle `restartTour()`.

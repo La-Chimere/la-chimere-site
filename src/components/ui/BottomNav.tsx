@@ -43,6 +43,7 @@ export function BottomNav({ isAdmin }: BottomNavProps) {
         return (
           <Link
             key={page}
+            data-tour={`nav-${page}`}
             href={`/${page}`}
             className={`bn-btn ${active ? "active" : ""}`}
           >

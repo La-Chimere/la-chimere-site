@@ -4,6 +4,7 @@ import { Header } from "@/components/ui/Header";
 import { BottomNav } from "@/components/ui/BottomNav";
 import { AlertBanner } from "@/components/ui/AlertBanner";
 import { signOut } from "@/lib/auth-actions";
+import { AppTour } from "@/components/tour/Tour";
 import { serverT } from "@/lib/i18n/server";
 import { isAnnouncementVisibleTo } from "@/lib/announcements-visibility";
 
@@ -90,6 +91,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       {bannerText && <AlertBanner text={bannerText} />}
       <main>{children}</main>
       <BottomNav isAdmin={isAdmin} />
+      <AppTour userId={user.id} isAdmin={isAdmin} />
     </div>
   );
 }

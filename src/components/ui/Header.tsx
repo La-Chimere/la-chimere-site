@@ -50,6 +50,7 @@ export function Header({ displayName, photoUrl, hasUnreadNotifications }: Header
 
       <button
         type="button"
+        data-tour="bell"
         className={`bell-btn ${onAnnouncements ? "active" : ""}`}
         title={t("header.announcements")}
         onClick={() => (onAnnouncements ? router.back() : router.push("/announcements"))}
@@ -61,6 +62,7 @@ export function Header({ displayName, photoUrl, hasUnreadNotifications }: Header
       <div className="account-wrap" ref={wrapRef}>
         <button
           className="avatar-btn"
+          data-tour="avatar"
           onClick={() => setOpen((v) => !v)}
           aria-label={t("header.accountMenu")}
           style={

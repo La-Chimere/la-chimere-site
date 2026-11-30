@@ -485,6 +485,31 @@ const fr: Record<string, string> = {
   "admin.leagues.grant": "Rendre organisateur",
   "admin.leagues.current": "Organisateurs actuels",
   "admin.leagues.none": "Aucun organisateur de ligue pour l'instant.",
+
+  // Tutoriel de découverte
+  "tour.skip": "Ignorer",
+  "tour.ok": "OK",
+  "tour.done": "Terminé",
+  "settings.replayTour": "Revoir le tutoriel",
+  "tour.programme.welcome": "Bienvenue à La Chimère ! 👋 Un petit tour rapide pour te montrer l'appli. Tu peux l'ignorer quand tu veux.",
+  "tour.programme.dates": "Ici tu changes de semaine. Le bouton à côté affiche le mois en calendrier.",
+  "tour.programme.avail": "Ici tu indiques quand tu es dispo pour jouer. Les dispos des autres s'affichent dans la liste.",
+  "tour.programme.filters": "Filtre les évènements par communauté de jeu.",
+  "tour.programme.event": "Ça, c'est un évènement. Touche-le pour voir tous ses détails, et utilise le bouton pour t'y inscrire.",
+  "tour.programme.key": "Ici tu vois si quelqu'un a la clé du local ce jour-là.",
+  "tour.programme.fab": "Avec ce bouton +, tu crées un nouvel évènement.",
+  "tour.programme.bell": "La cloche te montre les annonces, les sondages et tes notifications.",
+  "tour.programme.avatar": "Ton profil, les clés du local, les réglages et la FAQ sont ici. Tu peux revoir ce tutoriel dans les réglages.",
+  "tour.programme.navLeaderboard": "Le classement : parties jouées, victoires et ligues.",
+  "tour.programme.navCommunities": "Les communautés de jeu. Rejoins celles qui t'intéressent.",
+  "tour.programme.navAdmin": "Réservé aux admins : gérer les membres, les clés et les ligues.",
+  "tour.leaderboard.intro": "Ici tu vois qui joue le plus et les résultats de chacun. Les ligues sont aussi accessibles ici.",
+  "tour.communities.intro": "Ici tu rejoins les communautés de jeu et tu vois leurs évènements à venir et passés.",
+  "tour.keys.intro": "Ici tu indiques si tu as une clé du local, et tu peux la transmettre à un autre membre.",
+  "tour.admin.intro": "Ici les admins gèrent les membres, les clés, les communautés et les ligues.",
+  "tour.signup.hello": "Bonjour ! 👋 Ici tu crées ton compte La Chimère.",
+  "tour.signup.perks": "Avec un compte, tu vois le programme du club, tu t'inscris aux évènements, tu indiques tes dispos et tu rejoins des communautés.",
+  "tour.signup.admins": "Les admins ont quelques pouvoirs en plus. Crée ton compte, puis demande à Louis-Marie de t'ajouter comme admin.",
 };
 
 export default fr;

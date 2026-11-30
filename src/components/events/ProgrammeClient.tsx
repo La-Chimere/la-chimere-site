@@ -175,7 +175,7 @@ export function ProgrammeClient({
       <div className="events-fixed-top">
         <div className="cal-toolbar">
           <div className="toolbar-left">
-            <div className="datenav-group">
+            <div className="datenav-group" data-tour="dates">
               <div className="datenav">
                 <button type="button" onClick={() => navigate(-1)} aria-label={t("common.previous")}>
                   ‹
@@ -203,7 +203,7 @@ export function ProgrammeClient({
             />
           </div>
         </div>
-        <div className="filters h-scroll">
+        <div className="filters h-scroll" data-tour="filters">
           <Chip variant="outline" active={!selectedCommunity} onClick={() => setSelectedCommunity(null)}>
             {t("common.all")}
           </Chip>
@@ -291,7 +291,7 @@ export function ProgrammeClient({
         )}
       </div>
 
-      <Fab onClick={() => setFormOpen(true)} title={t("event.form.fabTitle")} />
+      <Fab data-tour="fab" onClick={() => setFormOpen(true)} title={t("event.form.fabTitle")} />
       <EventModal
         event={openEvent}
         keyStatus={openEventKeyStatus}

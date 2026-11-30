@@ -29,7 +29,7 @@ export function AvailabilityMenu({ showAvailabilities, onToggleShow, onIndicate 
   }, []);
 
   return (
-    <div className="avail-wrap" ref={wrapRef}>
+    <div className="avail-wrap" ref={wrapRef} data-tour="avail">
       <button
         type="button"
         className={`avail-btn ${showAvailabilities ? "active" : ""}`}

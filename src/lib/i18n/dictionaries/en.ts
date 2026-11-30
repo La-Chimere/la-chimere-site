@@ -483,6 +483,31 @@ const en: Record<string, string> = {
   "admin.leagues.grant": "Make organizer",
   "admin.leagues.current": "Current organizers",
   "admin.leagues.none": "No league organizer yet.",
+
+  // Tutoriel de découverte
+  "tour.skip": "Skip",
+  "tour.ok": "OK",
+  "tour.done": "Done",
+  "settings.replayTour": "Replay the tutorial",
+  "tour.programme.welcome": "Welcome to La Chimère! 👋 A quick tour to show you around. You can skip it anytime.",
+  "tour.programme.dates": "Here you switch weeks. The button next to it shows the whole month as a calendar.",
+  "tour.programme.avail": "Here you say when you're free to play. Other people's availabilities show up in the list.",
+  "tour.programme.filters": "Filter events by game community.",
+  "tour.programme.event": "This is an event. Tap it to see all the details, and use the button to join it.",
+  "tour.programme.key": "Here you can see whether someone has the club's key that day.",
+  "tour.programme.fab": "This + button creates a new event.",
+  "tour.programme.bell": "The bell shows announcements, polls and your notifications.",
+  "tour.programme.avatar": "Your profile, the club keys, settings and the FAQ are here. You can replay this tutorial in the settings.",
+  "tour.programme.navLeaderboard": "The leaderboard: games played, wins and leagues.",
+  "tour.programme.navCommunities": "The game communities. Join the ones you like.",
+  "tour.programme.navAdmin": "Admins only: manage members, keys and leagues.",
+  "tour.leaderboard.intro": "Here you see who plays the most and everyone's results. Leagues are also reachable from here.",
+  "tour.communities.intro": "Here you join game communities and see their upcoming and past events.",
+  "tour.keys.intro": "Here you say whether you have a key to the club, and you can hand it over to another member.",
+  "tour.admin.intro": "Here admins manage members, keys, communities and leagues.",
+  "tour.signup.hello": "Hello! 👋 This is where you create your La Chimère account.",
+  "tour.signup.perks": "With an account you see the club's schedule, join events, share your availabilities and join communities.",
+  "tour.signup.admins": "Admins have a few extra powers. Create your account, then ask Louis-Marie to make you an admin.",
 };
 
 export default en;
