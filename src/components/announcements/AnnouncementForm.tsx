@@ -23,6 +23,9 @@ interface AnnouncementFormProps {
   /** Ciblage fixe et non modifiable (ex. depuis la page d'une ligue) : le
    * sélecteur "Pour" (communauté) est remplacé par un badge en lecture seule. */
   fixedLeagueTarget?: { id: string; label: string };
+  /** Si vrai (admin), le ciblage compétition n'est pas figé : on peut le
+   * remplacer par "Tous" ou une communauté en cliquant sur les tags. */
+  allowRetarget?: boolean;
 }
 
 const POLL_TYPE_KEYS: Record<PollType, string> = {
@@ -37,6 +40,7 @@ export function AnnouncementForm({
   communities,
   editing,
   fixedLeagueTarget,
+  allowRetarget = false,
 }: AnnouncementFormProps) {
   const { t } = useT();
   const [pending, startTransition] = useTransition();
@@ -45,6 +49,7 @@ export function AnnouncementForm({
   const [targetCommunityId, setTargetCommunityId] = useState<string | null>(
     editing?.targetCommunityId ?? null,
   );
+  const [leagueTarget, setLeagueTarget] = useState(fixedLeagueTarget ?? null);
   const [date, setDate] = useState(editing?.announcementDate ?? isoDate(new Date()));
   const [banner, setBanner] = useState(editing?.banner ?? false);
   const [bannerText, setBannerText] = useState(editing?.bannerText ?? "");
@@ -76,7 +81,7 @@ export function AnnouncementForm({
       title: title.trim(),
       description: description.trim(),
       targetCommunityId,
-      targetLeagueId: fixedLeagueTarget?.id ?? null,
+      targetLeagueId: leagueTarget?.id ?? null,
       announcementDate: date,
       banner,
       bannerText: bannerText.trim(),
@@ -131,22 +136,42 @@ export function AnnouncementForm({
 
       <div className="form-field">
         <label className="form-label">{t("announcementForm.for")}</label>
-        {fixedLeagueTarget ? (
+        {fixedLeagueTarget && !allowRetarget ? (
           <span className="audience-badge">{fixedLeagueTarget.label}</span>
         ) : (
           <div className="filters h-scroll">
-            <Chip active={!targetCommunityId} onClick={() => setTargetCommunityId(null)}>
+            <Chip
+              active={!targetCommunityId && !leagueTarget}
+              onClick={() => {
+                setTargetCommunityId(null);
+                setLeagueTarget(null);
+              }}
+            >
               {t("common.all")}
             </Chip>
             {communities.map((c) => (
               <Chip
                 key={c.id}
-                active={targetCommunityId === c.id}
-                onClick={() => setTargetCommunityId(c.id)}
+                active={targetCommunityId === c.id && !leagueTarget}
+                onClick={() => {
+                  setTargetCommunityId(c.id);
+                  setLeagueTarget(null);
+                }}
               >
                 {c.label}
               </Chip>
             ))}
+            {fixedLeagueTarget && (
+              <Chip
+                active={leagueTarget !== null}
+                onClick={() => {
+                  setLeagueTarget(fixedLeagueTarget);
+                  setTargetCommunityId(null);
+                }}
+              >
+                {fixedLeagueTarget.label}
+              </Chip>
+            )}
           </div>
         )}
       </div>

@@ -125,6 +125,7 @@ export function AnnouncementsClient({
         onClose={() => setFormOpen(false)}
         communities={communities}
         editing={editing}
+        allowRetarget={isAdmin}
         fixedLeagueTarget={
           editing?.targetLeagueId && editing.targetLeagueLabel
             ? { id: editing.targetLeagueId, label: editing.targetLeagueLabel }
