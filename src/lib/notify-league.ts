@@ -24,8 +24,10 @@ export async function notifyLeagueAssignment(divisionId: string, profileId: stri
   if (!division) return;
 
   const league = oneOrFirst(division.leagues);
-  const message = await serverT("league.notif.assigned", {
-    division: division.name,
+  // Message générique : nom de la compétition, + la division si elle est nommée.
+  const divisionName = division.name?.trim();
+  const message = await serverT(divisionName ? "league.notif.assignedDivision" : "league.notif.assigned", {
+    division: divisionName ?? "",
     league: league?.name ?? "",
   });
 

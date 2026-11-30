@@ -444,7 +444,8 @@ const fr: Record<string, string> = {
   "league.error.notRoundBased": "Ce format ne fonctionne pas par rounds.",
   "league.error.roundIncomplete": "Le round en cours n'est pas terminé (un score manque).",
   "league.error.championshipOver": "Il ne reste qu'un finaliste, impossible de générer un round supplémentaire.",
-  "league.notif.assigned": "Tu as été inscrit en {division} ({league}).",
+  "league.notif.assigned": "Tu as été inscrit à {league}.",
+  "league.notif.assignedDivision": "Tu as été inscrit à {league} en division {division}.",
 
   "league.create.title": "Créer une compétition — {community}",
   "league.create.nameLabel": "Nom de la compétition",
